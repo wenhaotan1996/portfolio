@@ -1,25 +1,22 @@
-import BacktoTop from '@/components/BacktoTop';
-import ContactMe from '@/components/ContactMe';
-import EducationAndExperience from '@/components/EducationAndExperience';
-import Header from '@/components/Header';
+import Contact from '@/components/Contact';
 import Hero from '@/components/Hero';
-import ParticlesBackground from '@/components/Particles';
-import Projects from '@/components/Projects';
-import Skills from '@/components/Skills';
+import PartsList from '@/components/PartsList';
+import ServiceRecord from '@/components/ServiceRecord';
+import Work from '@/components/Work';
+
+// The timeline runs to today, so rebuild the page once a day.
+export const revalidate = 86400;
 
 export default function Home() {
   return (
-    <main
-      className="h-screen w-full snap-y snap-mandatory overflow-x-hidden overflow-y-scroll scroll-smooth text-white"
-      id="main-container">
-      <ParticlesBackground />
-      <Header />
+    <>
       <Hero />
-      <EducationAndExperience />
-      <Skills />
-      <Projects />
-      <ContactMe />
-      <BacktoTop containerId="main-container" />
-    </main>
+      <main>
+        <Work />
+        <ServiceRecord />
+        <PartsList />
+        <Contact />
+      </main>
+    </>
   );
 }

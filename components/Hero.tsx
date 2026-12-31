@@ -1,75 +1,68 @@
-'use client';
-import { useTypewriter, Cursor } from 'react-simple-typewriter';
-import Image from 'next/image';
-import { useState } from 'react';
+import { plate, profile } from '@/lib/content';
 
-type Props = {};
-
-const delay = 1000;
-
-const colors = [
-  'text-orange-400',
-  'text-blue-400',
-  'text-lime-400',
-  'text-cyan-400',
-  'text-purple-400',
-  'text-rose-400',
+const sections = [
+  { href: '#work', label: 'Work' },
+  { href: '#record', label: 'Record' },
+  { href: '#parts', label: 'Parts' },
+  { href: '#contact', label: 'Contact' },
 ];
 
-export default function Hero({}: Props) {
-  const [text, helper] = useTypewriter({
-    words: [
-      'Software Engineer',
-      'Developer',
-      'Creator',
-      'Designer',
-      'Guy-who-loves-challenges.tsx',
-    ],
-    loop: true,
-    delaySpeed: delay,
-    onDelay: () => setShouldSwitchColor(true),
-    onType: () => {
-      if (shouldSwitchColor) {
-        setShouldSwitchColor(false);
-        setColor((color + 1) % colors.length);
-      }
-    },
-  });
+const rivets = [
+  'left-[13px] top-[13px]',
+  'right-[13px] top-[13px]',
+  'bottom-[13px] left-[13px]',
+  'bottom-[13px] right-[13px]',
+];
 
-  const [color, setColor] = useState(0);
-  const [shouldSwitchColor, setShouldSwitchColor] = useState(false);
-
-  function scrollToSection(id: string) {
-    document.getElementById(id)?.scrollIntoView();
-  }
-
+export default function Hero() {
   return (
-    <div className="section space-y-8 py-0" id="hero">
-      <Image
-        className="rounded-full"
-        width={180}
-        height={180}
-        src="/avatar.jpg"
-        alt="Profile Picture"
-        priority={true}
-      />
-      <div className={`text-center ${colors[color]}`}>
-        <h2 className="pb-2 text-lg font-bold tracking-wide text-white">
-          Wenhao Tan
-        </h2>
-        <h1 className="px-10 text-5xl font-semibold lg:text-6xl">
-          <span className="ml-3">{text}</span>
-          <Cursor />
-        </h1>
+    <header className="shell flex flex-col pb-[88px] pt-6">
+      <div className="flex flex-wrap justify-between gap-x-8 font-semibold">
+        <nav aria-label="Sections" className="flex flex-wrap gap-x-7">
+          {sections.map(({ href, label }) => (
+            <a key={href} href={href} className="text-link">
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex flex-wrap gap-x-7">
+          <a href={`mailto:${profile.email}`} className="text-link">
+            {profile.email}
+          </a>
+          <a href={profile.linkedin} className="text-link">
+            LinkedIn
+          </a>
+        </div>
       </div>
 
-      <div className="[&_button]:heroButton space-y-2 px-6 text-center">
-        <button onClick={() => scrollToSection('education-and-experience')}>
-          Education & Experience
-        </button>
-        <button onClick={() => scrollToSection('skills')}>Skills</button>
-        <button onClick={() => scrollToSection('projects')}>Projects</button>
+      <div className="nameplate mt-[clamp(72px,13vw,190px)]">
+        <h1 className="nameplate-text">{profile.name}</h1>
       </div>
-    </div>
+
+      <div className="relative mt-[clamp(20px,2.4vw,36px)] rounded-[14px] bg-signal px-[clamp(32px,3.4vw,52px)] py-10">
+        {rivets.map((position) => (
+          <span
+            key={position}
+            aria-hidden="true"
+            className={`absolute h-3 w-3 rounded-full bg-ink ${position}`}
+          />
+        ))}
+        <div className="grid items-end gap-x-16 gap-y-9 lg:grid-cols-2">
+          <p className="slim text-[clamp(44px,6vw,88px)] font-bold leading-[0.92] tracking-[-0.02em]">
+            Full-stack
+            <br />
+            product engineer
+          </p>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-[18px]">
+            {plate.map(({ label, value }) => (
+              <div key={label} className="border-t-2 border-ink pt-2.5">
+                <dt className="text-sm">{label}</dt>
+                <dd className="font-bold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </header>
   );
 }

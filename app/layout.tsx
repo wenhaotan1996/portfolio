@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const archivo = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-archivo',
+});
 
 export const metadata: Metadata = {
-  title: 'Personal Portfolio',
+  title: 'Wenhao Tan, full-stack product engineer',
+  description:
+    'Wenhao Tan builds and runs web products end to end, including Driftclip, a live SaaS for sharing text, images and files between devices.',
   icons: '/avatar.jpg',
 };
 
@@ -15,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className={archivo.variable}>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

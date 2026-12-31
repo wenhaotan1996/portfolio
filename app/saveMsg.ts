@@ -1,11 +1,15 @@
 'use server';
-import { initializeApp } from 'firebase/app';
+import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   addDoc,
   collection,
   getFirestore,
   serverTimestamp,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
+import { parseContactMessage, type ContactMessage } from '@/lib/contact';
+
+const SEND_TIMEOUT_MS = 10_000;
 
 const firebaseConfig = {
   apiKey: process.env.API_KEY,
@@ -16,61 +20,77 @@ const firebaseConfig = {
   appId: process.env.APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const ses = new SESv2Client({ region: process.env.AWS_REGION ?? 'us-west-1' });
 
-type Message = {
-  name: string;
-  email: string;
-  message: string;
-  subject: string;
-};
-
-async function sendEmail({ name, email, message, subject }: Message) {
-  fetch('https://api.sendgrid.com/v3/mail/send', {
-    method: 'POST',
-    cache: 'no-cache',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${process.env.SENDGRID_APIKEY}`,
-    },
-    body: JSON.stringify({
-      personalizations: [
-        {
-          to: [
-            {
-              email: process.env.CONTACT_RECEIPT_EMAIL,
-            },
-          ],
-          dynamic_template_data: {
-            name,
-            email,
-            message,
-            subject,
-          },
-        },
-      ],
-      template_id: process.env.SENDGRID_TEMPLATE_ID,
-      from: {
-        email: process.env.CONTACT_RECEIPT_EMAIL,
-      },
-    }),
+async function storeMessage(message: ContactMessage) {
+  await addDoc(collection(db, 'message'), {
+    ...message,
+    timestamp: serverTimestamp(),
   });
 }
 
-async function saveMessage({ name, email, message, subject }: Message) {
-  try {
-    const docRef = await addDoc(collection(db, 'message'), {
-      name,
-      email,
-      message,
-      subject,
-      timestamp: serverTimestamp(),
-    });
-    await sendEmail({ name, email, message, subject });
-  } catch (e) {
-    console.error('Error saving message: ', e);
+async function emailMessage({ name, email, message }: ContactMessage) {
+  const from = process.env.CONTACT_SOURCE_EMAIL;
+  const to = process.env.CONTACT_DESTINATION_EMAIL;
+  if (!from || !to) {
+    throw new Error(
+      'CONTACT_SOURCE_EMAIL and CONTACT_DESTINATION_EMAIL must be set',
+    );
   }
+
+  // Plain text on purpose: the visitor's words are never treated as HTML.
+  await ses.send(
+    new SendEmailCommand({
+      FromEmailAddress: from,
+      Destination: { ToAddresses: [to] },
+      ReplyToAddresses: [email],
+      Content: {
+        Simple: {
+          Subject: { Charset: 'UTF-8', Data: `Portfolio message from ${name}` },
+          Body: {
+            Text: {
+              Charset: 'UTF-8',
+              Data: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+            },
+          },
+        },
+      },
+    }),
+    { abortSignal: AbortSignal.timeout(SEND_TIMEOUT_MS) },
+  );
 }
 
-export default saveMessage;
+function withTimeout<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Timed out')), SEND_TIMEOUT_MS);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Stores a contact message and emails it. Either one is enough for the message
+ * to reach me, so it only counts as failed when both do.
+ */
+export default async function saveMessage(
+  input: ContactMessage,
+): Promise<{ ok: boolean }> {
+  const message = parseContactMessage(input);
+  if (!message) return { ok: false };
+
+  const [stored, emailed] = await Promise.allSettled([
+    withTimeout(storeMessage(message)),
+    withTimeout(emailMessage(message)),
+  ]);
+  if (stored.status === 'rejected') {
+    console.error('Contact form: could not store the message:', stored.reason);
+  }
+  if (emailed.status === 'rejected') {
+    console.error('Contact form: could not send the email:', emailed.reason);
+  }
+  return {
+    ok: stored.status === 'fulfilled' || emailed.status === 'fulfilled',
+  };
+}

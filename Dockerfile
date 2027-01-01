@@ -1,7 +1,11 @@
 FROM node:22-alpine AS base
 
+# Compile on this machine's own processor, whatever the image is for. The result is plain
+# JavaScript, and emulating another processor makes the build crawl or hang.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build-base
+
 # Install dependencies only when needed
-FROM base AS deps
+FROM build-base AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
@@ -17,7 +21,7 @@ RUN \
 
 
 # Rebuild the source code only when needed
-FROM base AS builder
+FROM build-base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

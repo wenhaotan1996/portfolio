@@ -1,0 +1,26 @@
+# Run the site here:       docker compose up --build   then open http://localhost:3000
+# Build and publish it:    docker compose build   then   docker compose push
+# The image name comes from DOCKER_IMAGE in .env, which is never committed.
+#
+# The contact form's settings come from .env.local, which is never committed and never
+# copied into the image:
+#   Firestore: API_KEY, AUTH_DOMAIN, PROJECTID, STORAGE_BUCKET, MESSAGING_SENDER_ID, APP_ID
+#   Email:     GMAIL_USER, GMAIL_APP_PASSWORD, CONTACT_DESTINATION_EMAIL
+name: portfolio
+
+services:
+  portfolio:
+    image: ${DOCKER_IMAGE:?set DOCKER_IMAGE in .env}
+    build:
+      context: .
+      platforms:
+        - linux/amd64
+        - linux/arm64
+    container_name: portfolio
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env.local
+    environment:
+      # Listen on every network interface inside the container.
+      - HOSTNAME=0.0.0.0

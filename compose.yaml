@@ -1,6 +1,8 @@
-# Run the site here:       docker compose up --build   then open http://localhost:3000
 # Build and publish it:    docker compose build   then   docker compose push
 # The image name comes from DOCKER_IMAGE in .env, which is never committed.
+#
+# No port is published: visitors come through nginx, which reaches the container over
+# the Docker network and passes on their real address for the contact form's rate limit.
 #
 # The contact form's settings come from .env.local, which is never committed and never
 # copied into the image:
@@ -18,8 +20,6 @@ services:
         - linux/arm64
     container_name: portfolio
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     env_file: .env.local
     environment:
       # Listen on every network interface inside the container.

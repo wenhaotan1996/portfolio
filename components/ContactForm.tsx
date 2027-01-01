@@ -5,7 +5,7 @@ import saveMessage from '@/app/saveMsg';
 import { limits, emailPattern, type ContactMessage } from '@/lib/contact';
 import { profile } from '@/lib/content';
 
-type Status = 'idle' | 'sent' | 'failed';
+type Status = 'idle' | 'sent' | 'failed' | 'limited';
 
 export default function ContactForm() {
   const {
@@ -19,8 +19,8 @@ export default function ContactForm() {
   const onSubmit: SubmitHandler<ContactMessage> = async (data) => {
     setStatus('idle');
     try {
-      const { ok } = await saveMessage(data);
-      setStatus(ok ? 'sent' : 'failed');
+      const { ok, limited } = await saveMessage(data);
+      setStatus(ok ? 'sent' : limited ? 'limited' : 'failed');
       if (ok) reset();
     } catch {
       setStatus('failed');
@@ -40,6 +40,12 @@ export default function ContactForm() {
         {errors[field]?.message}
       </p>
     );
+
+  const emailLink = (
+    <a href={`mailto:${profile.email}`} className="underline">
+      {profile.email}
+    </a>
+  );
 
   return (
     <form
@@ -116,12 +122,12 @@ export default function ContactForm() {
         <p role="status" className="font-semibold">
           {status === 'sent' && 'Message sent. I’ll reply by email.'}
           {status === 'failed' && (
+            <>Your message didn’t send. Try again, or write to {emailLink}.</>
+          )}
+          {status === 'limited' && (
             <>
-              Your message didn’t send. Try again, or write to{' '}
-              <a href={`mailto:${profile.email}`} className="underline">
-                {profile.email}
-              </a>
-              .
+              Too many messages for now. Try again later, or write to{' '}
+              {emailLink}.
             </>
           )}
         </p>

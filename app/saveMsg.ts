@@ -6,9 +6,11 @@ import {
   getFirestore,
   serverTimestamp,
 } from 'firebase/firestore/lite';
+import { headers } from 'next/headers';
 import nodemailer from 'nodemailer';
 import { parseContactMessage, type ContactMessage } from '@/lib/contact';
 import { renderContactEmail } from '@/lib/contactEmail';
+import { allowMessage } from '@/lib/rateLimit';
 
 const SEND_TIMEOUT_MS = 10_000;
 
@@ -66,14 +68,24 @@ function withTimeout<T>(work: Promise<T>): Promise<T> {
 }
 
 /**
+ * The visitor's address. A proxy appends the address it saw to the end of the
+ * list, so earlier entries are whatever the visitor claimed.
+ */
+function senderAddress() {
+  const forwarded = headers().get('x-forwarded-for');
+  return forwarded?.split(',').pop()?.trim() || 'unknown';
+}
+
+/**
  * Stores a contact message and emails it. Either one is enough for the message
  * to reach me, so it only counts as failed when both do.
  */
 export default async function saveMessage(
   input: ContactMessage,
-): Promise<{ ok: boolean }> {
+): Promise<{ ok: boolean; limited?: boolean }> {
   const message = parseContactMessage(input);
   if (!message) return { ok: false };
+  if (!allowMessage(senderAddress())) return { ok: false, limited: true };
 
   const [stored, emailed] = await Promise.allSettled([
     withTimeout(storeMessage(message)),

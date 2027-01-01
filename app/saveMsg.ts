@@ -1,5 +1,4 @@
 'use server';
-import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   addDoc,
@@ -7,6 +6,7 @@ import {
   getFirestore,
   serverTimestamp,
 } from 'firebase/firestore/lite';
+import nodemailer from 'nodemailer';
 import { parseContactMessage, type ContactMessage } from '@/lib/contact';
 
 const SEND_TIMEOUT_MS = 10_000;
@@ -22,7 +22,6 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const ses = new SESv2Client({ region: process.env.AWS_REGION ?? 'us-west-1' });
 
 async function storeMessage(message: ContactMessage) {
   await addDoc(collection(db, 'message'), {
@@ -32,34 +31,31 @@ async function storeMessage(message: ContactMessage) {
 }
 
 async function emailMessage({ name, email, message }: ContactMessage) {
-  const from = process.env.CONTACT_SOURCE_EMAIL;
-  const to = process.env.CONTACT_DESTINATION_EMAIL;
-  if (!from || !to) {
-    throw new Error(
-      'CONTACT_SOURCE_EMAIL and CONTACT_DESTINATION_EMAIL must be set',
-    );
+  const user = process.env.GMAIL_USER;
+  // Google shows app passwords in groups of four; the spaces are not part of it.
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
+  if (!user || !pass) {
+    throw new Error('GMAIL_USER and GMAIL_APP_PASSWORD must be set');
   }
 
+  const gmail = nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: { user, pass },
+    connectionTimeout: SEND_TIMEOUT_MS,
+    greetingTimeout: SEND_TIMEOUT_MS,
+    socketTimeout: SEND_TIMEOUT_MS,
+  });
+
   // Plain text on purpose: the visitor's words are never treated as HTML.
-  await ses.send(
-    new SendEmailCommand({
-      FromEmailAddress: from,
-      Destination: { ToAddresses: [to] },
-      ReplyToAddresses: [email],
-      Content: {
-        Simple: {
-          Subject: { Charset: 'UTF-8', Data: `Portfolio message from ${name}` },
-          Body: {
-            Text: {
-              Charset: 'UTF-8',
-              Data: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-            },
-          },
-        },
-      },
-    }),
-    { abortSignal: AbortSignal.timeout(SEND_TIMEOUT_MS) },
-  );
+  await gmail.sendMail({
+    from: { name: 'Portfolio contact form', address: user },
+    to: process.env.CONTACT_DESTINATION_EMAIL || user,
+    replyTo: { name, address: email },
+    subject: `Portfolio message from ${name}`,
+    text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+  });
 }
 
 function withTimeout<T>(work: Promise<T>): Promise<T> {

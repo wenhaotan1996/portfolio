@@ -89,6 +89,7 @@
 <br>
 <div align="center">
   <img src="https://github.com/wenhaotan1996/portfolio/blob/main/public/projects/driftclip.webp" title="Driftclip" alt="Driftclip" width="500" />
+  <br><br>
   <p>
     Driftclip&nbsp;&nbsp;&nbsp;
     <a href="https://driftclip.app/" target="_blank"><img src="https://img.shields.io/badge/Live-33b054" alt="Live site" /></a>
@@ -99,6 +100,7 @@
 <br><br><br>
 <div align="center">
   <img src="https://github.com/wenhaotan1996/portfolio/blob/main/public/projects/scalion.webp" title="Scalion" alt="Scalion" width="300" />
+  <br><br>
   <p>
     Scalion&nbsp;&nbsp;&nbsp;
     <a href="https://recipe.wenhaotan.com/" target="_blank"><img src="https://img.shields.io/badge/Live-33b054" alt="Live site" /></a>
@@ -109,6 +111,7 @@
 <br><br><br>
 <div align="center">
   <img src="https://github.com/wenhaotan1996/portfolio/blob/main/public/projects/request-lab.webp" title="Request Lab" alt="Request Lab" width="300" />
+  <br><br>
   <p>
     Request Lab&nbsp;&nbsp;&nbsp;
     <a href="https://request.wenhaotan.com/" target="_blank"><img src="https://img.shields.io/badge/Live-33b054" alt="Live site" /></a>

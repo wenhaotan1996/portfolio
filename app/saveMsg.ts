@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore/lite';
 import nodemailer from 'nodemailer';
 import { parseContactMessage, type ContactMessage } from '@/lib/contact';
+import { renderContactEmail } from '@/lib/contactEmail';
 
 const SEND_TIMEOUT_MS = 10_000;
 
@@ -30,7 +31,7 @@ async function storeMessage(message: ContactMessage) {
   });
 }
 
-async function emailMessage({ name, email, message }: ContactMessage) {
+async function emailMessage(message: ContactMessage) {
   const user = process.env.GMAIL_USER;
   // Google shows app passwords in groups of four; the spaces are not part of it.
   const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
@@ -48,13 +49,11 @@ async function emailMessage({ name, email, message }: ContactMessage) {
     socketTimeout: SEND_TIMEOUT_MS,
   });
 
-  // Plain text on purpose: the visitor's words are never treated as HTML.
   await gmail.sendMail({
     from: { name: 'Portfolio contact form', address: user },
     to: process.env.CONTACT_DESTINATION_EMAIL || user,
-    replyTo: { name, address: email },
-    subject: `Portfolio message from ${name}`,
-    text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+    replyTo: { name: message.name, address: message.email },
+    ...renderContactEmail(message),
   });
 }
 

@@ -38,16 +38,24 @@ export default function Work() {
                 </div>
               ))}
             </dl>
-            <a
-              href={driftclip.url}
-              className="inline-flex min-h-[52px] items-center rounded-lg bg-signal px-[26px] font-bold text-ink transition-colors hover:bg-white">
-              Open driftclip.app
-            </a>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+              <a
+                href={driftclip.url}
+                className="inline-flex min-h-[52px] items-center rounded-lg bg-signal px-[26px] font-bold text-ink transition-colors hover:bg-white">
+                Open driftclip.app
+              </a>
+              <a
+                href={driftclip.source}
+                aria-label={`Source code for ${driftclip.name}`}
+                className="text-link font-bold">
+                Source code
+              </a>
+            </div>
           </div>
         </article>
 
         <div className="grid gap-8 lg:grid-cols-2">
-          {projects.map(({ name, url, image, alt, imagePosition, summary }) => (
+          {projects.map(({ name, url, source, image, alt, imagePosition, summary }) => (
             <article
               key={name}
               className="flex flex-col overflow-hidden rounded-[14px] bg-graphite">
@@ -65,9 +73,17 @@ export default function Work() {
                   {name}
                 </h2>
                 <p>{summary}</p>
-                <a href={url} className="text-link font-bold">
-                  Open {name}
-                </a>
+                <div className="flex flex-wrap gap-x-7">
+                  <a href={url} className="text-link font-bold">
+                    Open {name}
+                  </a>
+                  <a
+                    href={source}
+                    aria-label={`Source code for ${name}`}
+                    className="text-link font-bold">
+                    Source code
+                  </a>
+                </div>
               </div>
             </article>
           ))}

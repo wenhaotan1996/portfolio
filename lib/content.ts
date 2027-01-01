@@ -15,6 +15,7 @@ export const plate = [
 export const driftclip = {
   name: 'Driftclip',
   url: 'https://driftclip.app/',
+  source: 'https://gitfront.io/r/wenhaotan1996/nPPiT4RxBkux/driftclip/',
   image: '/projects/driftclip.webp',
   alt: 'Driftclip home page: the headline Stop emailing yourself stuff, surrounded by floating notes, photos and files',
   summary:
@@ -43,6 +44,7 @@ export const projects = [
   {
     name: 'Scalion',
     url: 'https://recipe.wenhaotan.com/',
+    source: 'https://github.com/wenhaotan1996/scalion',
     image: '/projects/scalion.webp',
     alt: 'Scalion scaling a fried rice recipe to twice the amount',
     imagePosition: '50% 60%',
@@ -52,6 +54,7 @@ export const projects = [
   {
     name: 'Request Lab',
     url: 'https://request.wenhaotan.com/',
+    source: 'https://github.com/wenhaotan1996/request-lab',
     image: '/projects/request-lab.webp',
     alt: 'Request Lab landing page: Put your API on the bench, above a request ready to send',
     imagePosition: '50% 20%',

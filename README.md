@@ -92,6 +92,7 @@
   <p>
     Driftclip&nbsp;&nbsp;&nbsp;
     <a href="https://driftclip.app/" target="_blank"><img src="https://img.shields.io/badge/Live-33b054" alt="Live site" /></a>
+    <a href="https://gitfront.io/r/wenhaotan1996/nPPiT4RxBkux/driftclip/" target="_blank"><img src="https://img.shields.io/badge/Source-181717" alt="Source code" /></a>
   </p>
   <p>A live freemium SaaS for sharing text, images and files between devices in real time, built with Next.js, TypeScript, Tailwind CSS and Firebase. It syncs over server-sent events with automatic reconnection, and secures private channels with server-side access checks and resettable tokens. A shared-listener system serves all viewers of a channel from one set of Firestore listeners, reducing database reads and cost. It also has Stripe subscriptions with self-service billing and plan-based limits, plus token-bucket rate limiting and upload quotas to prevent abuse. Self-hosted in production with Docker, Nginx and Cloudflare.</p>
 </div>
@@ -101,6 +102,7 @@
   <p>
     Scalion&nbsp;&nbsp;&nbsp;
     <a href="https://recipe.wenhaotan.com/" target="_blank"><img src="https://img.shields.io/badge/Live-33b054" alt="Live site" /></a>
+    <a href="https://github.com/wenhaotan1996/scalion" target="_blank"><img src="https://img.shields.io/badge/Source-181717" alt="Source code" /></a>
   </p>
   <p>A bilingual (English/Chinese) recipe scaling app in Next.js and TypeScript, with on-device photo text recognition and backend-free link sharing.</p>
 </div>
@@ -110,6 +112,7 @@
   <p>
     Request Lab&nbsp;&nbsp;&nbsp;
     <a href="https://request.wenhaotan.com/" target="_blank"><img src="https://img.shields.io/badge/Live-33b054" alt="Live site" /></a>
+    <a href="https://github.com/wenhaotan1996/request-lab" target="_blank"><img src="https://img.shields.io/badge/Source-181717" alt="Source code" /></a>
   </p>
   <p>A browser-based API testing workbench with collections, environment variables, request history, response assertions and chained request runs.</p>
 </div>
